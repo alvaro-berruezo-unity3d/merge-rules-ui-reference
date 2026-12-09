@@ -1,0 +1,888 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>GitHub PR merge states — reference for Merge Rules</title>
+<style>
+:root{--bd:#d0d7de;--mut:#57606a;--bg:#f6f8fa}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#1f2328;display:flex}
+nav{width:280px;position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--bd);background:var(--bg);padding:12px;flex:none}
+nav h2{font-size:13px;margin:8px 0}nav a{display:block;padding:4px 6px;border-radius:6px;color:#1f2328;text-decoration:none}nav a:hover{background:#eaeef2}nav small{color:var(--mut);display:block}
+main{flex:1;min-width:0;padding:0 28px 80px}
+#bar{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--bd);padding:10px 0;z-index:5;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+#bar label{color:var(--mut)}select{padding:3px 6px;margin-left:4px}
+.seg button{border:1px solid var(--bd);background:#fff;padding:4px 10px;cursor:pointer}.seg button.on{background:#0969da;color:#fff;border-color:#0969da}
+h1{margin:20px 0 4px}table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid var(--bd);padding:6px 14px;text-align:center}th{background:var(--bg)}
+.card{border:1px solid var(--bd);border-radius:8px;margin:18px 0;padding:14px 18px}.card.hide{display:none}
+.card h3{margin:0 0 6px;font-size:16px}.card h3 a{color:#0969da;text-decoration:none}.live{font-size:12px;margin-left:10px;font-weight:normal}
+.tag{display:inline-block;border-radius:12px;padding:1px 10px;margin-right:6px;font-size:12px;border:1px solid var(--bd);background:var(--bg)}
+.c-req,.c-both{background:#ffebe9}.c-opt{background:#fff8c5}.c-pass{background:#dafbe1}.c-pending{background:#ddf4ff}
+.r-approved{background:#dafbe1}.r-changes{background:#ffebe9}.r-requested,.r-commented{background:#ddf4ff}.s-draft{background:#eaeef2}.s-conflict{background:#ffebe9}
+.exp{margin:10px 0;color:#1f2328}.exp p{margin:4px 0}
+.shots{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}.shot{flex:1 1 440px;min-width:0}.cap{font-weight:600;margin:6px 0 4px}.cap.small{font-weight:400;color:var(--mut);font-size:12px}
+.shot img{max-width:100%;border:1px solid var(--bd);border-radius:6px;cursor:zoom-in;display:block}.shot img.side{max-width:320px}
+body.only-admin .v-nonadmin,body.only-nonadmin .v-admin{display:none}
+details{margin-top:8px}pre{background:var(--bg);padding:8px;overflow:auto;font-size:12px}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;overflow:auto;z-index:20;padding:20px}#lb img{max-width:none;background:#fff;display:block;margin:auto}
+.note{background:#ddf4ff;border:1px solid #54aeff;border-radius:6px;padding:8px 12px;margin:10px 0}
+</style></head><body class="">
+<nav><h2>Scenarios (27)</h2><a href="#top">↑ Overview &amp; findings</a><a href="#pr1">#1 <small>Checks pass · No review</small></a><a href="#pr2">#2 <small>Checks pass · Review requested</small></a><a href="#pr3">#3 <small>Checks pass · Approved</small></a><a href="#pr4">#4 <small>Checks pass · Changes requested</small></a><a href="#pr5">#5 <small>Required fails · No review</small></a><a href="#pr6">#6 <small>Required fails · Review requested</small></a><a href="#pr7">#7 <small>Required fails · Approved</small></a><a href="#pr8">#8 <small>Required fails · Changes requested</small></a><a href="#pr9">#9 <small>Optional fails · No review</small></a><a href="#pr10">#10 <small>Optional fails · Review requested</small></a><a href="#pr11">#11 <small>Optional fails · Approved</small></a><a href="#pr12">#12 <small>Optional fails · Changes requested</small></a><a href="#pr13">#13 <small>Both fail · No review</small></a><a href="#pr14">#14 <small>Both fail · Review requested</small></a><a href="#pr15">#15 <small>Both fail · Approved</small></a><a href="#pr16">#16 <small>Both fail · Changes requested</small></a><a href="#pr17">#17 <small>Required pending · No review</small></a><a href="#pr18">#18 <small>Required pending · Review requested</small></a><a href="#pr19">#19 <small>Required pending · Approved</small></a><a href="#pr20">#20 <small>Required pending · Changes requested</small></a><a href="#pr21">#21 <small>Checks pass · Comment only</small></a><a href="#pr22">#22 <small>Checks pass · No review · Draft</small></a><a href="#pr23">#23 <small>Required fails · No review · Draft</small></a><a href="#pr24">#24 <small>Checks pass · Approved · Draft</small></a><a href="#pr25">#25 <small>Checks pass · Approved · Conflicts</small></a><a href="#pr26">#26 <small>Checks pass · No review · Conflicts</small></a><a href="#pr27">#27 <small>Required fails · Approved · Conflicts</small></a></nav>
+<main id="top">
+<div id="bar"><div class="seg"><button data-v="both" class="on">Admin + non-admin</button><button data-v="admin">Admin only</button><button data-v="nonadmin">Non-admin only</button></div><label>Checks <select id="f-checks"><option value="all">All</option><option value="pass">Checks pass</option><option value="req">Required fails</option><option value="opt">Optional fails</option><option value="both">Both fail</option><option value="pending">Required pending</option></select></label><label>Review <select id="f-review"><option value="all">All</option><option value="none">No review</option><option value="requested">Review requested</option><option value="approved">Approved</option><option value="changes">Changes requested</option><option value="commented">Comment only</option></select></label><label>State <select id="f-state"><option value="all">All</option><option value="ready">Ready</option><option value="draft">Draft</option><option value="conflict">Conflicts</option></select></label><span id="cnt"></span></div>
+<h1>How GitHub shows Merge Rules-like information in a Pull Request</h1>
+<p>Reference for the Avalonia merge request window. Source: 27 PRs in the test repo <a href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference">alvaro-berruezo-unity3d/merge-rules-ui-reference</a> (branch protection on <code>main</code>: 1 approving review + required check <code>required-check</code>; <code>optional-check</code> is not required). Screenshots taken from the repo owner (admin) and from a collaborator with write access (non-admin). Click a screenshot to open the full page.</p>
+<h2>Summary: checks × review (ready PRs)</h2>
+<table><tr><th></th><th>No review</th><th>Review requested</th><th>Approved</th><th>Changes requested</th></tr><tr><th>Checks pass</th><td><a href="#pr1">#1</a></td><td><a href="#pr2">#2</a></td><td><a href="#pr3">#3</a></td><td><a href="#pr4">#4</a></td></tr><tr><th>Optional fails</th><td><a href="#pr9">#9</a></td><td><a href="#pr10">#10</a></td><td><a href="#pr11">#11</a></td><td><a href="#pr12">#12</a></td></tr><tr><th>Required fails</th><td><a href="#pr5">#5</a></td><td><a href="#pr6">#6</a></td><td><a href="#pr7">#7</a></td><td><a href="#pr8">#8</a></td></tr><tr><th>Both fail</th><td><a href="#pr13">#13</a></td><td><a href="#pr14">#14</a></td><td><a href="#pr15">#15</a></td><td><a href="#pr16">#16</a></td></tr><tr><th>Required pending</th><td><a href="#pr17">#17</a></td><td><a href="#pr18">#18</a></td><td><a href="#pr19">#19</a></td><td><a href="#pr20">#20</a></td></tr></table>
+<p>Other states: </p><ul><li><a href="#pr21">#21</a> comment-only_checks-pass</li><li><a href="#pr22">#22</a> draft_none_checks-pass</li><li><a href="#pr23">#23</a> draft_none_req-fail</li><li><a href="#pr24">#24</a> draft_approved_checks-pass</li><li><a href="#pr25">#25</a> conflict_approved_checks-pass</li><li><a href="#pr26">#26</a> conflict_none_checks-pass</li><li><a href="#pr27">#27</a> conflict_approved_req-fail</li></ul>
+<h2>Key findings</h2><ul>
+<li><b>One merge box, fixed order:</b> review section first, then checks, then conflicts / merge status, and finally the merge button.</li>
+<li><b>Review section titles:</b> “Review required” (none, requested or comment-only), “Changes requested”, “Changes approved”. A requested review adds a “1 pending review” chip; changes requested adds “1 requested change”; an approval adds “1 approval”.</li>
+<li><b>Checks section titles:</b> “All checks have passed”, “Some checks were not successful”, “All checks have failed”, “Some checks haven't completed yet”. Failing/pending/successful checks are grouped in collapsible lists; <b>required checks carry a “Required” tag</b>, optional ones do not.</li>
+<li><b>Required vs optional:</b> only required checks block the merge. A failing optional check changes the checks title but is not tagged and does not block.</li>
+<li><b>“Merging is blocked”</b> appears as an extra block with the reason when a review rule blocks (review required / changes requested). When only a required check fails, no such block: the checks section and the disabled button explain it.</li>
+<li><b>Mergeable PRs</b> (approved, required checks pass, no conflicts) get an extra green block “No conflicts with base branch — Merging can be performed automatically” and an enabled merge button. This block is not shown when something else already blocks.</li>
+<li><b>Conflicts:</b> the review section disappears; the header becomes “Checks awaiting conflict resolution” and a “This branch has conflicts that must be resolved” block lists the files with a <i>Resolve conflicts</i> button. Review state is only visible in the sidebar.</li>
+<li><b>Draft:</b> a “This pull request is still a work in progress” block with <i>Ready for review</i>. Draft PRs cannot be merged by anyone, admins included.</li>
+<li><b>Admin vs non-admin:</b> the admin gets an extra red checkbox “Merge without waiting for requirements to be met (bypass rules)”; everything else is identical. (Not shown for drafts.)</li>
+<li><b>Sidebar:</b> the Reviewers list shows per reviewer an icon: pending, approved check or changes requested.</li></ul>
+<div class="note">Limits: stale reviews after new commits, code owners and merge queue were not covered. The “required check pending” PRs use a commit status, so the wording there is “Waiting for status to be reported”, not the “In progress” text of an Actions run.</div>
+<h2>All scenarios</h2>
+<section class="card" id="pr1" data-checks="pass" data-review="none" data-state="ready"><h3><a href="#pr1">#1</a> chk-pass_opt-pass_rev-none <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/1" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-pass">Checks pass</span><span class="tag r-none">No review</span><span class="tag s-ready">Ready</span></div><div class="exp"><b>Setup:</b> No review was requested or submitted. Both checks pass.<p><b>Order of the sections:</b> Review required → All checks have passed → Merging is blocked.<p>The merge button is disabled.<p><b>Admin vs non-admin:</b> the admin additionally sees “Merge without waiting for requirements to be met (bypass rules)” (the bypass-rules checkbox); a non-admin does not.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/01-merge.png" data-full="shots/admin/01-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/01-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/01-merge.png" data-full="shots/nonadmin/01-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/01-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Review required
+At least 1 approving review is required by reviewers with write access.
+All checks have passed
+2 successful checks
+Merging is blocked
+At least 1 approving review is required by reviewers with write access.
+Merge without waiting for requirements to be met (bypass rules)
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Review required
+At least 1 approving review is required by reviewers with write access.
+All checks have passed
+2 successful checks
+Merging is blocked
+At least 1 approving review is required by reviewers with write access.
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details></section>
+<section class="card" id="pr2" data-checks="pass" data-review="requested" data-state="ready"><h3><a href="#pr2">#2</a> chk-pass_opt-pass_rev-requested <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/2" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-pass">Checks pass</span><span class="tag r-requested">Review requested</span><span class="tag s-ready">Ready</span></div><div class="exp"><b>Setup:</b> A review was requested from a reviewer (not submitted yet). Both checks pass.<p><b>Order of the sections:</b> Review required → All checks have passed → Merging is blocked.<p>The merge button is disabled.<p>A requested review shows the “1 pending review” chip next to the review title, and a pending icon next to the reviewer in the sidebar.<p><b>Admin vs non-admin:</b> the admin additionally sees “Merge without waiting for requirements to be met (bypass rules)” (the bypass-rules checkbox); a non-admin does not.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/02-merge.png" data-full="shots/admin/02-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/02-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/02-merge.png" data-full="shots/nonadmin/02-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/02-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Review required
+At least 1 approving review is required by reviewers with write access.
+ 1 pending review
+All checks have passed
+2 successful checks
+Merging is blocked
+At least 1 approving review is required by reviewers with write access.
+Merge without waiting for requirements to be met (bypass rules)
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Review required
+At least 1 approving review is required by reviewers with write access.
+ 1 pending review
+All checks have passed
+2 successful checks
+Merging is blocked
+At least 1 approving review is required by reviewers with write access.
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details></section>
+<section class="card" id="pr3" data-checks="pass" data-review="approved" data-state="ready"><h3><a href="#pr3">#3</a> chk-pass_opt-pass_rev-approved <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/3" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-pass">Checks pass</span><span class="tag r-approved">Approved</span><span class="tag s-ready">Ready</span></div><div class="exp"><b>Setup:</b> The reviewer approved. Both checks pass.<p><b>Order of the sections:</b> Changes approved → All checks have passed → No conflicts with base branch.<p>The merge button is enabled: review and required checks are satisfied.<p><b>Admin vs non-admin:</b> identical.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/03-merge.png" data-full="shots/admin/03-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/03-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/03-merge.png" data-full="shots/nonadmin/03-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/03-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Changes approved
+1 approving review by reviewers with write access.
+ 1 approval
+All checks have passed
+2 successful checks
+No conflicts with base branch
+Merging can be performed automatically.
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Changes approved
+1 approving review by reviewers with write access.
+ 1 approval
+All checks have passed
+2 successful checks
+No conflicts with base branch
+Merging can be performed automatically.
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details></section>
+<section class="card" id="pr4" data-checks="pass" data-review="changes" data-state="ready"><h3><a href="#pr4">#4</a> chk-pass_opt-pass_rev-changes <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/4" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-pass">Checks pass</span><span class="tag r-changes">Changes requested</span><span class="tag s-ready">Ready</span></div><div class="exp"><b>Setup:</b> The reviewer requested changes. Both checks pass.<p><b>Order of the sections:</b> Changes requested → All checks have passed → Merging is blocked.<p>The merge button is disabled.<p><b>Admin vs non-admin:</b> the admin additionally sees “Merge without waiting for requirements to be met (bypass rules)” (the bypass-rules checkbox); a non-admin does not.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/04-merge.png" data-full="shots/admin/04-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/04-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/04-merge.png" data-full="shots/nonadmin/04-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/04-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Changes requested
+1 change requested by reviewers with write access.
+ 1 requested change
+All checks have passed
+2 successful checks
+Merging is blocked
+1 review requesting changes by reviewers with write access.
+Merge without waiting for requirements to be met (bypass rules)
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Changes requested
+1 change requested by reviewers with write access.
+ 1 requested change
+All checks have passed
+2 successful checks
+Merging is blocked
+1 review requesting changes by reviewers with write access.
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details></section>
+<section class="card" id="pr5" data-checks="req" data-review="none" data-state="ready"><h3><a href="#pr5">#5</a> chk-req-fail_opt-pass_rev-none <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/5" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-req">Required fails</span><span class="tag r-none">No review</span><span class="tag s-ready">Ready</span></div><div class="exp"><b>Setup:</b> No review was requested or submitted. The required check fails, the optional one passes.<p><b>Order of the sections:</b> Review required → Some checks were not successful → Merging is blocked.<p>The merge button is disabled.<p>A failing <b>required</b> check is tagged “Required” and blocks the merge.<p><b>Admin vs non-admin:</b> the admin additionally sees “Merge without waiting for requirements to be met (bypass rules)” (the bypass-rules checkbox); a non-admin does not.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/05-merge.png" data-full="shots/admin/05-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/05-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/05-merge.png" data-full="shots/nonadmin/05-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/05-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Review required
+At least 1 approving review is required by reviewers with write access.
+Some checks were not successful
+1 failing, 1 successful checks
+1 failing check
+failing checks
+checks / required-check (pull_request)Failing after 6s
+Required
+1 successful check
+successful checks
+checks / optional-check (pull_request)Successful in 5s
+Merging is blocked
+At least 1 approving review is required by reviewers with write access.
+Merge without waiting for requirements to be met (bypass rules)
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Review required
+At least 1 approving review is required by reviewers with write access.
+Some checks were not successful
+1 failing, 1 successful checks
+1 failing check
+failing checks
+checks / required-check (pull_request)Failing after 6s
+Required
+1 successful check
+successful checks
+checks / optional-check (pull_request)Successful in 5s
+Merging is blocked
+At least 1 approving review is required by reviewers with write access.
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details></section>
+<section class="card" id="pr6" data-checks="req" data-review="requested" data-state="ready"><h3><a href="#pr6">#6</a> chk-req-fail_opt-pass_rev-requested <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/6" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-req">Required fails</span><span class="tag r-requested">Review requested</span><span class="tag s-ready">Ready</span></div><div class="exp"><b>Setup:</b> A review was requested from a reviewer (not submitted yet). The required check fails, the optional one passes.<p><b>Order of the sections:</b> Review required → Some checks were not successful → Merging is blocked.<p>The merge button is disabled.<p>A failing <b>required</b> check is tagged “Required” and blocks the merge.<p>A requested review shows the “1 pending review” chip next to the review title, and a pending icon next to the reviewer in the sidebar.<p><b>Admin vs non-admin:</b> the admin additionally sees “Merge without waiting for requirements to be met (bypass rules)” (the bypass-rules checkbox); a non-admin does not.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/06-merge.png" data-full="shots/admin/06-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/06-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/06-merge.png" data-full="shots/nonadmin/06-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/06-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Review required
+At least 1 approving review is required by reviewers with write access.
+ 1 pending review
+Some checks were not successful
+1 failing, 1 successful checks
+1 failing check
+failing checks
+checks / required-check (pull_request)Failing after 5s
+Required
+1 successful check
+successful checks
+checks / optional-check (pull_request)Successful in 5s
+Merging is blocked
+At least 1 approving review is required by reviewers with write access.
+Merge without waiting for requirements to be met (bypass rules)
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Review required
+At least 1 approving review is required by reviewers with write access.
+ 1 pending review
+Some checks were not successful
+1 failing, 1 successful checks
+1 failing check
+failing checks
+checks / required-check (pull_request)Failing after 5s
+Required
+1 successful check
+successful checks
+checks / optional-check (pull_request)Successful in 5s
+Merging is blocked
+At least 1 approving review is required by reviewers with write access.
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details></section>
+<section class="card" id="pr7" data-checks="req" data-review="approved" data-state="ready"><h3><a href="#pr7">#7</a> chk-req-fail_opt-pass_rev-approved <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/7" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-req">Required fails</span><span class="tag r-approved">Approved</span><span class="tag s-ready">Ready</span></div><div class="exp"><b>Setup:</b> The reviewer approved. The required check fails, the optional one passes.<p><b>Order of the sections:</b> Changes approved → Some checks were not successful.<p>The merge button is disabled.<p>A failing <b>required</b> check is tagged “Required” and blocks the merge.<p><b>Admin vs non-admin:</b> the admin additionally sees “Merge without waiting for requirements to be met (bypass rules)” (the bypass-rules checkbox); a non-admin does not.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/07-merge.png" data-full="shots/admin/07-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/07-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/07-merge.png" data-full="shots/nonadmin/07-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/07-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Changes approved
+1 approving review by reviewers with write access.
+ 1 approval
+Some checks were not successful
+1 failing, 1 successful checks
+1 failing check
+failing checks
+checks / required-check (pull_request)Failing after 4s
+Required
+1 successful check
+successful checks
+checks / optional-check (pull_request)Successful in 4s
+Merge without waiting for requirements to be met (bypass rules)
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Changes approved
+1 approving review by reviewers with write access.
+ 1 approval
+Some checks were not successful
+1 failing, 1 successful checks
+1 failing check
+failing checks
+checks / required-check (pull_request)Failing after 4s
+Required
+1 successful check
+successful checks
+checks / optional-check (pull_request)Successful in 4s
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details></section>
+<section class="card" id="pr8" data-checks="req" data-review="changes" data-state="ready"><h3><a href="#pr8">#8</a> chk-req-fail_opt-pass_rev-changes <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/8" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-req">Required fails</span><span class="tag r-changes">Changes requested</span><span class="tag s-ready">Ready</span></div><div class="exp"><b>Setup:</b> The reviewer requested changes. The required check fails, the optional one passes.<p><b>Order of the sections:</b> Changes requested → Some checks were not successful → Merging is blocked.<p>The merge button is disabled.<p>A failing <b>required</b> check is tagged “Required” and blocks the merge.<p><b>Admin vs non-admin:</b> the admin additionally sees “Merge without waiting for requirements to be met (bypass rules)” (the bypass-rules checkbox); a non-admin does not.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/08-merge.png" data-full="shots/admin/08-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/08-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/08-merge.png" data-full="shots/nonadmin/08-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/08-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Changes requested
+1 change requested by reviewers with write access.
+ 1 requested change
+Some checks were not successful
+1 failing, 1 successful checks
+1 failing check
+failing checks
+checks / required-check (pull_request)Failing after 6s
+Required
+1 successful check
+successful checks
+checks / optional-check (pull_request)Successful in 4s
+Merging is blocked
+1 review requesting changes by reviewers with write access.
+Merge without waiting for requirements to be met (bypass rules)
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Changes requested
+1 change requested by reviewers with write access.
+ 1 requested change
+Some checks were not successful
+1 failing, 1 successful checks
+1 failing check
+failing checks
+checks / required-check (pull_request)Failing after 6s
+Required
+1 successful check
+successful checks
+checks / optional-check (pull_request)Successful in 4s
+Merging is blocked
+1 review requesting changes by reviewers with write access.
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details></section>
+<section class="card" id="pr9" data-checks="opt" data-review="none" data-state="ready"><h3><a href="#pr9">#9</a> chk-pass_opt-opt-fail_rev-none <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/9" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-opt">Optional fails</span><span class="tag r-none">No review</span><span class="tag s-ready">Ready</span></div><div class="exp"><b>Setup:</b> No review was requested or submitted. The optional check fails, the required one passes.<p><b>Order of the sections:</b> Review required → Some checks were not successful → Merging is blocked.<p>The merge button is disabled.<p>A failing <b>optional</b> check does not block: the failing check is listed in the group but without the “Required” tag.<p><b>Admin vs non-admin:</b> the admin additionally sees “Merge without waiting for requirements to be met (bypass rules)” (the bypass-rules checkbox); a non-admin does not.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/09-merge.png" data-full="shots/admin/09-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/09-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/09-merge.png" data-full="shots/nonadmin/09-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/09-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Review required
+At least 1 approving review is required by reviewers with write access.
+Some checks were not successful
+1 failing, 1 successful checks
+1 failing check
+failing checks
+checks / optional-check (pull_request)Failing after 3s
+1 successful check
+successful checks
+checks / required-check (pull_request)Successful in 5s
+Required
+Merging is blocked
+At least 1 approving review is required by reviewers with write access.
+Merge without waiting for requirements to be met (bypass rules)
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Review required
+At least 1 approving review is required by reviewers with write access.
+Some checks were not successful
+1 failing, 1 successful checks
+1 failing check
+failing checks
+checks / optional-check (pull_request)Failing after 3s
+1 successful check
+successful checks
+checks / required-check (pull_request)Successful in 5s
+Required
+Merging is blocked
+At least 1 approving review is required by reviewers with write access.
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details></section>
+<section class="card" id="pr10" data-checks="opt" data-review="requested" data-state="ready"><h3><a href="#pr10">#10</a> chk-pass_opt-opt-fail_rev-requested <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/10" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-opt">Optional fails</span><span class="tag r-requested">Review requested</span><span class="tag s-ready">Ready</span></div><div class="exp"><b>Setup:</b> A review was requested from a reviewer (not submitted yet). The optional check fails, the required one passes.<p><b>Order of the sections:</b> Review required → Some checks were not successful → Merging is blocked.<p>The merge button is disabled.<p>A failing <b>optional</b> check does not block: the failing check is listed in the group but without the “Required” tag.<p>A requested review shows the “1 pending review” chip next to the review title, and a pending icon next to the reviewer in the sidebar.<p><b>Admin vs non-admin:</b> the admin additionally sees “Merge without waiting for requirements to be met (bypass rules)” (the bypass-rules checkbox); a non-admin does not.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/10-merge.png" data-full="shots/admin/10-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/10-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/10-merge.png" data-full="shots/nonadmin/10-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/10-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Review required
+At least 1 approving review is required by reviewers with write access.
+ 1 pending review
+Some checks were not successful
+1 failing, 1 successful checks
+1 failing check
+failing checks
+checks / optional-check (pull_request)Failing after 4s
+1 successful check
+successful checks
+checks / required-check (pull_request)Successful in 4s
+Required
+Merging is blocked
+At least 1 approving review is required by reviewers with write access.
+Merge without waiting for requirements to be met (bypass rules)
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Review required
+At least 1 approving review is required by reviewers with write access.
+ 1 pending review
+Some checks were not successful
+1 failing, 1 successful checks
+1 failing check
+failing checks
+checks / optional-check (pull_request)Failing after 4s
+1 successful check
+successful checks
+checks / required-check (pull_request)Successful in 4s
+Required
+Merging is blocked
+At least 1 approving review is required by reviewers with write access.
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details></section>
+<section class="card" id="pr11" data-checks="opt" data-review="approved" data-state="ready"><h3><a href="#pr11">#11</a> chk-pass_opt-opt-fail_rev-approved <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/11" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-opt">Optional fails</span><span class="tag r-approved">Approved</span><span class="tag s-ready">Ready</span></div><div class="exp"><b>Setup:</b> The reviewer approved. The optional check fails, the required one passes.<p><b>Order of the sections:</b> Changes approved → Some checks were not successful → No conflicts with base branch.<p>The merge button is enabled: review and required checks are satisfied.<p>A failing <b>optional</b> check does not block: the failing check is listed in the group but without the “Required” tag.<p><b>Admin vs non-admin:</b> identical.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/11-merge.png" data-full="shots/admin/11-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/11-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/11-merge.png" data-full="shots/nonadmin/11-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/11-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Changes approved
+1 approving review by reviewers with write access.
+ 1 approval
+Some checks were not successful
+1 failing, 1 successful checks
+1 failing check
+failing checks
+checks / optional-check (pull_request)Failing after 6s
+1 successful check
+successful checks
+checks / required-check (pull_request)Successful in 6s
+Required
+No conflicts with base branch
+Merging can be performed automatically.
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Changes approved
+1 approving review by reviewers with write access.
+ 1 approval
+Some checks were not successful
+1 failing, 1 successful checks
+1 failing check
+failing checks
+checks / optional-check (pull_request)Failing after 6s
+1 successful check
+successful checks
+checks / required-check (pull_request)Successful in 6s
+Required
+No conflicts with base branch
+Merging can be performed automatically.
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details></section>
+<section class="card" id="pr12" data-checks="opt" data-review="changes" data-state="ready"><h3><a href="#pr12">#12</a> chk-pass_opt-opt-fail_rev-changes <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/12" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-opt">Optional fails</span><span class="tag r-changes">Changes requested</span><span class="tag s-ready">Ready</span></div><div class="exp"><b>Setup:</b> The reviewer requested changes. The optional check fails, the required one passes.<p><b>Order of the sections:</b> Changes requested → Some checks were not successful → Merging is blocked.<p>The merge button is disabled.<p>A failing <b>optional</b> check does not block: the failing check is listed in the group but without the “Required” tag.<p><b>Admin vs non-admin:</b> the admin additionally sees “Merge without waiting for requirements to be met (bypass rules)” (the bypass-rules checkbox); a non-admin does not.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/12-merge.png" data-full="shots/admin/12-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/12-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/12-merge.png" data-full="shots/nonadmin/12-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/12-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Changes requested
+1 change requested by reviewers with write access.
+ 1 requested change
+Some checks were not successful
+1 failing, 1 successful checks
+1 failing check
+failing checks
+checks / optional-check (pull_request)Failing after 3s
+1 successful check
+successful checks
+checks / required-check (pull_request)Successful in 10s
+Required
+Merging is blocked
+1 review requesting changes by reviewers with write access.
+Merge without waiting for requirements to be met (bypass rules)
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Changes requested
+1 change requested by reviewers with write access.
+ 1 requested change
+Some checks were not successful
+1 failing, 1 successful checks
+1 failing check
+failing checks
+checks / optional-check (pull_request)Failing after 3s
+1 successful check
+successful checks
+checks / required-check (pull_request)Successful in 10s
+Required
+Merging is blocked
+1 review requesting changes by reviewers with write access.
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details></section>
+<section class="card" id="pr13" data-checks="both" data-review="none" data-state="ready"><h3><a href="#pr13">#13</a> chk-req-fail_opt-opt-fail_rev-none <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/13" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-both">Both fail</span><span class="tag r-none">No review</span><span class="tag s-ready">Ready</span></div><div class="exp"><b>Setup:</b> No review was requested or submitted. Both checks fail.<p><b>Order of the sections:</b> Review required → All checks have failed → Merging is blocked.<p>The merge button is disabled.<p><b>Admin vs non-admin:</b> the admin additionally sees “Merge without waiting for requirements to be met (bypass rules)” (the bypass-rules checkbox); a non-admin does not.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/13-merge.png" data-full="shots/admin/13-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/13-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/13-merge.png" data-full="shots/nonadmin/13-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/13-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Review required
+At least 1 approving review is required by reviewers with write access.
+All checks have failed
+2 failing checks
+failing checks
+checks / optional-check (pull_request)Failing after 4s
+checks / required-check (pull_request)Failing after 6s
+Required
+Merging is blocked
+At least 1 approving review is required by reviewers with write access.
+Merge without waiting for requirements to be met (bypass rules)
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Review required
+At least 1 approving review is required by reviewers with write access.
+All checks have failed
+2 failing checks
+failing checks
+checks / optional-check (pull_request)Failing after 4s
+checks / required-check (pull_request)Failing after 6s
+Required
+Merging is blocked
+At least 1 approving review is required by reviewers with write access.
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details></section>
+<section class="card" id="pr14" data-checks="both" data-review="requested" data-state="ready"><h3><a href="#pr14">#14</a> chk-req-fail_opt-opt-fail_rev-requested <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/14" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-both">Both fail</span><span class="tag r-requested">Review requested</span><span class="tag s-ready">Ready</span></div><div class="exp"><b>Setup:</b> A review was requested from a reviewer (not submitted yet). Both checks fail.<p><b>Order of the sections:</b> Review required → All checks have failed → Merging is blocked.<p>The merge button is disabled.<p>A requested review shows the “1 pending review” chip next to the review title, and a pending icon next to the reviewer in the sidebar.<p><b>Admin vs non-admin:</b> the admin additionally sees “Merge without waiting for requirements to be met (bypass rules)” (the bypass-rules checkbox); a non-admin does not.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/14-merge.png" data-full="shots/admin/14-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/14-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/14-merge.png" data-full="shots/nonadmin/14-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/14-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Review required
+At least 1 approving review is required by reviewers with write access.
+ 1 pending review
+All checks have failed
+2 failing checks
+failing checks
+checks / optional-check (pull_request)Failing after 3s
+checks / required-check (pull_request)Failing after 4s
+Required
+Merging is blocked
+At least 1 approving review is required by reviewers with write access.
+Merge without waiting for requirements to be met (bypass rules)
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Review required
+At least 1 approving review is required by reviewers with write access.
+ 1 pending review
+All checks have failed
+2 failing checks
+failing checks
+checks / optional-check (pull_request)Failing after 3s
+checks / required-check (pull_request)Failing after 4s
+Required
+Merging is blocked
+At least 1 approving review is required by reviewers with write access.
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details></section>
+<section class="card" id="pr15" data-checks="both" data-review="approved" data-state="ready"><h3><a href="#pr15">#15</a> chk-req-fail_opt-opt-fail_rev-approved <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/15" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-both">Both fail</span><span class="tag r-approved">Approved</span><span class="tag s-ready">Ready</span></div><div class="exp"><b>Setup:</b> The reviewer approved. Both checks fail.<p><b>Order of the sections:</b> Changes approved → All checks have failed.<p>The merge button is disabled.<p><b>Admin vs non-admin:</b> the admin additionally sees “Merge without waiting for requirements to be met (bypass rules)” (the bypass-rules checkbox); a non-admin does not.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/15-merge.png" data-full="shots/admin/15-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/15-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/15-merge.png" data-full="shots/nonadmin/15-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/15-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Changes approved
+1 approving review by reviewers with write access.
+ 1 approval
+All checks have failed
+2 failing checks
+failing checks
+checks / optional-check (pull_request)Failing after 4s
+checks / required-check (pull_request)Failing after 5s
+Required
+Merge without waiting for requirements to be met (bypass rules)
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Changes approved
+1 approving review by reviewers with write access.
+ 1 approval
+All checks have failed
+2 failing checks
+failing checks
+checks / optional-check (pull_request)Failing after 4s
+checks / required-check (pull_request)Failing after 5s
+Required
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details></section>
+<section class="card" id="pr16" data-checks="both" data-review="changes" data-state="ready"><h3><a href="#pr16">#16</a> chk-req-fail_opt-opt-fail_rev-changes <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/16" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-both">Both fail</span><span class="tag r-changes">Changes requested</span><span class="tag s-ready">Ready</span></div><div class="exp"><b>Setup:</b> The reviewer requested changes. Both checks fail.<p><b>Order of the sections:</b> Changes requested → All checks have failed → Merging is blocked.<p>The merge button is disabled.<p><b>Admin vs non-admin:</b> the admin additionally sees “Merge without waiting for requirements to be met (bypass rules)” (the bypass-rules checkbox); a non-admin does not.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/16-merge.png" data-full="shots/admin/16-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/16-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/16-merge.png" data-full="shots/nonadmin/16-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/16-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Changes requested
+1 change requested by reviewers with write access.
+ 1 requested change
+All checks have failed
+2 failing checks
+failing checks
+checks / optional-check (pull_request)Failing after 5s
+checks / required-check (pull_request)Failing after 4s
+Required
+Merging is blocked
+1 review requesting changes by reviewers with write access.
+Merge without waiting for requirements to be met (bypass rules)
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Changes requested
+1 change requested by reviewers with write access.
+ 1 requested change
+All checks have failed
+2 failing checks
+failing checks
+checks / optional-check (pull_request)Failing after 5s
+checks / required-check (pull_request)Failing after 4s
+Required
+Merging is blocked
+1 review requesting changes by reviewers with write access.
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details></section>
+<section class="card" id="pr17" data-checks="pending" data-review="none" data-state="ready"><h3><a href="#pr17">#17</a> chk-slow_opt-pass_rev-none <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/17" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-pending">Required pending</span><span class="tag r-none">No review</span><span class="tag s-ready">Ready</span></div><div class="exp"><b>Setup:</b> No review was requested or submitted. The required check is still running (pending).<p><b>Order of the sections:</b> Review required → Some checks haven't completed yet → Merging is blocked.<p>The merge button is disabled.<p>The pending required check is listed under “pending checks” with the “Required” tag. (This status is posted through the commit status API so that it stays pending permanently.)<p><b>Admin vs non-admin:</b> the admin additionally sees “Merge without waiting for requirements to be met (bypass rules)” (the bypass-rules checkbox); a non-admin does not.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/17-merge.png" data-full="shots/admin/17-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/17-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/17-merge.png" data-full="shots/nonadmin/17-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/17-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Review required
+At least 1 approving review is required by reviewers with write access.
+Some checks haven&#x27;t completed yet
+1 pending, 1 successful checks
+1 pending check
+pending checks
+required-checkWaiting for status to be reported — Waiting for required check (kept pending permanently)
+Required
+1 successful check
+successful checks
+optional-check — Optional check passed
+Merging is blocked
+At least 1 approving review is required by reviewers with write access.
+Merge without waiting for requirements to be met (bypass rules)
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Review required
+At least 1 approving review is required by reviewers with write access.
+Some checks haven&#x27;t completed yet
+1 pending, 1 successful checks
+1 pending check
+pending checks
+required-checkWaiting for status to be reported — Waiting for required check (kept pending permanently)
+Required
+1 successful check
+successful checks
+optional-check — Optional check passed
+Merging is blocked
+At least 1 approving review is required by reviewers with write access.
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details></section>
+<section class="card" id="pr18" data-checks="pending" data-review="requested" data-state="ready"><h3><a href="#pr18">#18</a> chk-slow_opt-pass_rev-requested <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/18" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-pending">Required pending</span><span class="tag r-requested">Review requested</span><span class="tag s-ready">Ready</span></div><div class="exp"><b>Setup:</b> A review was requested from a reviewer (not submitted yet). The required check is still running (pending).<p><b>Order of the sections:</b> Review required → Some checks haven't completed yet → Merging is blocked.<p>The merge button is disabled.<p>The pending required check is listed under “pending checks” with the “Required” tag. (This status is posted through the commit status API so that it stays pending permanently.)<p>A requested review shows the “1 pending review” chip next to the review title, and a pending icon next to the reviewer in the sidebar.<p><b>Admin vs non-admin:</b> the admin additionally sees “Merge without waiting for requirements to be met (bypass rules)” (the bypass-rules checkbox); a non-admin does not.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/18-merge.png" data-full="shots/admin/18-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/18-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/18-merge.png" data-full="shots/nonadmin/18-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/18-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Review required
+At least 1 approving review is required by reviewers with write access.
+ 1 pending review
+Some checks haven&#x27;t completed yet
+1 pending, 1 successful checks
+1 pending check
+pending checks
+required-checkWaiting for status to be reported — Waiting for required check (kept pending permanently)
+Required
+1 successful check
+successful checks
+optional-check — Optional check passed
+Merging is blocked
+At least 1 approving review is required by reviewers with write access.
+Merge without waiting for requirements to be met (bypass rules)
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Review required
+At least 1 approving review is required by reviewers with write access.
+ 1 pending review
+Some checks haven&#x27;t completed yet
+1 pending, 1 successful checks
+1 pending check
+pending checks
+required-checkWaiting for status to be reported — Waiting for required check (kept pending permanently)
+Required
+1 successful check
+successful checks
+optional-check — Optional check passed
+Merging is blocked
+At least 1 approving review is required by reviewers with write access.
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details></section>
+<section class="card" id="pr19" data-checks="pending" data-review="approved" data-state="ready"><h3><a href="#pr19">#19</a> chk-slow_opt-pass_rev-approved <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/19" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-pending">Required pending</span><span class="tag r-approved">Approved</span><span class="tag s-ready">Ready</span></div><div class="exp"><b>Setup:</b> The reviewer approved. The required check is still running (pending).<p><b>Order of the sections:</b> Changes approved → Some checks haven't completed yet.<p>The merge button is disabled.<p>The pending required check is listed under “pending checks” with the “Required” tag. (This status is posted through the commit status API so that it stays pending permanently.)<p><b>Admin vs non-admin:</b> the admin additionally sees “Merge without waiting for requirements to be met (bypass rules)” (the bypass-rules checkbox); a non-admin does not.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/19-merge.png" data-full="shots/admin/19-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/19-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/19-merge.png" data-full="shots/nonadmin/19-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/19-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Changes approved
+1 approving review by reviewers with write access.
+ 1 approval
+Some checks haven&#x27;t completed yet
+1 pending, 1 successful checks
+1 pending check
+pending checks
+required-checkWaiting for status to be reported — Waiting for required check (kept pending permanently)
+Required
+1 successful check
+successful checks
+optional-check — Optional check passed
+Merge without waiting for requirements to be met (bypass rules)
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Changes approved
+1 approving review by reviewers with write access.
+ 1 approval
+Some checks haven&#x27;t completed yet
+1 pending, 1 successful checks
+1 pending check
+pending checks
+required-checkWaiting for status to be reported — Waiting for required check (kept pending permanently)
+Required
+1 successful check
+successful checks
+optional-check — Optional check passed
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details></section>
+<section class="card" id="pr20" data-checks="pending" data-review="changes" data-state="ready"><h3><a href="#pr20">#20</a> chk-slow_opt-pass_rev-changes <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/20" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-pending">Required pending</span><span class="tag r-changes">Changes requested</span><span class="tag s-ready">Ready</span></div><div class="exp"><b>Setup:</b> The reviewer requested changes. The required check is still running (pending).<p><b>Order of the sections:</b> Changes requested → Some checks haven't completed yet → Merging is blocked.<p>The merge button is disabled.<p>The pending required check is listed under “pending checks” with the “Required” tag. (This status is posted through the commit status API so that it stays pending permanently.)<p><b>Admin vs non-admin:</b> the admin additionally sees “Merge without waiting for requirements to be met (bypass rules)” (the bypass-rules checkbox); a non-admin does not.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/20-merge.png" data-full="shots/admin/20-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/20-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/20-merge.png" data-full="shots/nonadmin/20-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/20-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Changes requested
+1 change requested by reviewers with write access.
+ 1 requested change
+Some checks haven&#x27;t completed yet
+1 pending, 1 successful checks
+1 pending check
+pending checks
+required-checkWaiting for status to be reported — Waiting for required check (kept pending permanently)
+Required
+1 successful check
+successful checks
+optional-check — Optional check passed
+Merging is blocked
+1 review requesting changes by reviewers with write access.
+Merge without waiting for requirements to be met (bypass rules)
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Changes requested
+1 change requested by reviewers with write access.
+ 1 requested change
+Some checks haven&#x27;t completed yet
+1 pending, 1 successful checks
+1 pending check
+pending checks
+required-checkWaiting for status to be reported — Waiting for required check (kept pending permanently)
+Required
+1 successful check
+successful checks
+optional-check — Optional check passed
+Merging is blocked
+1 review requesting changes by reviewers with write access.
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details></section>
+<section class="card" id="pr21" data-checks="pass" data-review="commented" data-state="ready"><h3><a href="#pr21">#21</a> comment-only_checks-pass <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/21" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-pass">Checks pass</span><span class="tag r-commented">Comment only</span><span class="tag s-ready">Ready</span></div><div class="exp"><b>Setup:</b> The reviewer only left a comment (no verdict). Both checks pass.<p><b>Order of the sections:</b> Review required → All checks have passed → Merging is blocked.<p>The merge button is disabled.<p>A comment-only review does not change the review section: it still says “Review required”.<p><b>Admin vs non-admin:</b> the admin additionally sees “Merge without waiting for requirements to be met (bypass rules)” (the bypass-rules checkbox); a non-admin does not.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/21-merge.png" data-full="shots/admin/21-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/21-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/21-merge.png" data-full="shots/nonadmin/21-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/21-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Review required
+At least 1 approving review is required by reviewers with write access.
+All checks have passed
+2 successful checks
+Merging is blocked
+At least 1 approving review is required by reviewers with write access.
+Merge without waiting for requirements to be met (bypass rules)
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Review required
+At least 1 approving review is required by reviewers with write access.
+All checks have passed
+2 successful checks
+Merging is blocked
+At least 1 approving review is required by reviewers with write access.
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details></section>
+<section class="card" id="pr22" data-checks="pass" data-review="none" data-state="draft"><h3><a href="#pr22">#22</a> draft_none_checks-pass <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/22" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-pass">Checks pass</span><span class="tag r-none">No review</span><span class="tag s-draft">Draft</span></div><div class="exp"><b>Setup:</b> No review was requested or submitted. Both checks pass. The PR is a <b>draft</b>.<p><b>Order of the sections:</b> Review required → All checks have passed → This pull request is still a work in progress.<p>A draft shows a “work in progress” block with a <b>Ready for review</b> button. Merging is not offered, not even to admins.<p><b>Admin vs non-admin:</b> identical.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/22-merge.png" data-full="shots/admin/22-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/22-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/22-merge.png" data-full="shots/nonadmin/22-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/22-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Review required
+At least 1 approving review is required by reviewers with write access.
+All checks have passed
+2 successful checks
+This pull request is still a work in progress
+Draft pull requests cannot be merged.
+Ready for review
+Merge pull request
+You can also merge this with the command line. View command line instructions.</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Review required
+At least 1 approving review is required by reviewers with write access.
+All checks have passed
+2 successful checks
+This pull request is still a work in progress
+Draft pull requests cannot be merged.
+Ready for review
+Merge pull request
+You can also merge this with the command line. View command line instructions.</pre></details></section>
+<section class="card" id="pr23" data-checks="req" data-review="none" data-state="draft"><h3><a href="#pr23">#23</a> draft_none_req-fail <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/23" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-req">Required fails</span><span class="tag r-none">No review</span><span class="tag s-draft">Draft</span></div><div class="exp"><b>Setup:</b> No review was requested or submitted. The required check fails, the optional one passes. The PR is a <b>draft</b>.<p><b>Order of the sections:</b> Review required → Some checks were not successful → This pull request is still a work in progress.<p>A draft shows a “work in progress” block with a <b>Ready for review</b> button. Merging is not offered, not even to admins.<p>A failing <b>required</b> check is tagged “Required” and blocks the merge.<p><b>Admin vs non-admin:</b> identical.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/23-merge.png" data-full="shots/admin/23-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/23-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/23-merge.png" data-full="shots/nonadmin/23-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/23-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Review required
+At least 1 approving review is required by reviewers with write access.
+Some checks were not successful
+1 failing, 1 successful checks
+1 failing check
+failing checks
+checks / required-check (pull_request)Failing after 5s
+Required
+1 successful check
+successful checks
+checks / optional-check (pull_request)Successful in 4s
+This pull request is still a work in progress
+Draft pull requests cannot be merged.
+Ready for review
+Merge pull request
+You can also merge this with the command line. View command line instructions.</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Review required
+At least 1 approving review is required by reviewers with write access.
+Some checks were not successful
+1 failing, 1 successful checks
+1 failing check
+failing checks
+checks / required-check (pull_request)Failing after 5s
+Required
+1 successful check
+successful checks
+checks / optional-check (pull_request)Successful in 4s
+This pull request is still a work in progress
+Draft pull requests cannot be merged.
+Ready for review
+Merge pull request
+You can also merge this with the command line. View command line instructions.</pre></details></section>
+<section class="card" id="pr24" data-checks="pass" data-review="approved" data-state="draft"><h3><a href="#pr24">#24</a> draft_approved_checks-pass <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/24" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-pass">Checks pass</span><span class="tag r-approved">Approved</span><span class="tag s-draft">Draft</span></div><div class="exp"><b>Setup:</b> The reviewer approved. Both checks pass. The PR is a <b>draft</b>.<p><b>Order of the sections:</b> Changes approved → All checks have passed → No conflicts with base branch → This pull request is still a work in progress.<p>A draft shows a “work in progress” block with a <b>Ready for review</b> button. Merging is not offered, not even to admins.<p><b>Admin vs non-admin:</b> identical.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/24-merge.png" data-full="shots/admin/24-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/24-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/24-merge.png" data-full="shots/nonadmin/24-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/24-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Changes approved
+1 approving review by reviewers with write access.
+ 1 approval
+All checks have passed
+2 successful checks
+No conflicts with base branch
+Merging can be performed automatically.
+This pull request is still a work in progress
+Draft pull requests cannot be merged.
+Ready for review
+Merge pull request
+You can also merge this with the command line. View command line instructions.</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Changes approved
+1 approving review by reviewers with write access.
+ 1 approval
+All checks have passed
+2 successful checks
+No conflicts with base branch
+Merging can be performed automatically.
+This pull request is still a work in progress
+Draft pull requests cannot be merged.
+Ready for review
+Merge pull request
+You can also merge this with the command line. View command line instructions.</pre></details></section>
+<section class="card" id="pr25" data-checks="pass" data-review="approved" data-state="conflict"><h3><a href="#pr25">#25</a> conflict_approved_checks-pass <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/25" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-pass">Checks pass</span><span class="tag r-approved">Approved</span><span class="tag s-conflict">Conflicts</span></div><div class="exp"><b>Setup:</b> The reviewer approved. Both checks pass. The base branch changed afterwards, so the PR <b>conflicts</b> with it.<p><b>Order of the sections:</b> Checks awaiting conflict resolution → This branch has conflicts that must be resolved.<p>With conflicts GitHub <b>replaces the review section</b> with a “Checks awaiting conflict resolution” header and shows only the conflict block and the checks. The review state is only visible in the sidebar.<p><b>Admin vs non-admin:</b> identical.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/25-merge.png" data-full="shots/admin/25-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/25-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/25-merge.png" data-full="shots/nonadmin/25-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/25-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Checks awaiting conflict resolution
+2 successful checks
+This branch has conflicts that must be resolved
+Use the web editor or the command line to resolve conflicts before continuing.
+conflict-1.txt
+Resolve conflicts
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Checks awaiting conflict resolution
+2 successful checks
+This branch has conflicts that must be resolved
+Use the web editor or the command line to resolve conflicts before continuing.
+conflict-1.txt
+Resolve conflicts
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details></section>
+<section class="card" id="pr26" data-checks="pass" data-review="none" data-state="conflict"><h3><a href="#pr26">#26</a> conflict_none_checks-pass <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/26" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-pass">Checks pass</span><span class="tag r-none">No review</span><span class="tag s-conflict">Conflicts</span></div><div class="exp"><b>Setup:</b> No review was requested or submitted. Both checks pass. The base branch changed afterwards, so the PR <b>conflicts</b> with it.<p><b>Order of the sections:</b> Checks awaiting conflict resolution → This branch has conflicts that must be resolved.<p>With conflicts GitHub <b>replaces the review section</b> with a “Checks awaiting conflict resolution” header and shows only the conflict block and the checks. The review state is only visible in the sidebar.<p><b>Admin vs non-admin:</b> identical.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/26-merge.png" data-full="shots/admin/26-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/26-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/26-merge.png" data-full="shots/nonadmin/26-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/26-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Checks awaiting conflict resolution
+2 successful checks
+This branch has conflicts that must be resolved
+Use the web editor or the command line to resolve conflicts before continuing.
+conflict-2.txt
+Resolve conflicts
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Checks awaiting conflict resolution
+2 successful checks
+This branch has conflicts that must be resolved
+Use the web editor or the command line to resolve conflicts before continuing.
+conflict-2.txt
+Resolve conflicts
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details></section>
+<section class="card" id="pr27" data-checks="req" data-review="approved" data-state="conflict"><h3><a href="#pr27">#27</a> conflict_approved_req-fail <a class="live" href="https://github.com/alvaro-berruezo-unity3d/merge-rules-ui-reference/pull/27" target="_blank">open live PR ↗</a></h3><div class="tags"><span class="tag c-req">Required fails</span><span class="tag r-approved">Approved</span><span class="tag s-conflict">Conflicts</span></div><div class="exp"><b>Setup:</b> The reviewer approved. The required check fails, the optional one passes. The base branch changed afterwards, so the PR <b>conflicts</b> with it.<p><b>Order of the sections:</b> Checks awaiting conflict resolution → This branch has conflicts that must be resolved.<p>With conflicts GitHub <b>replaces the review section</b> with a “Checks awaiting conflict resolution” header and shows only the conflict block and the checks. The review state is only visible in the sidebar.<p>A failing <b>required</b> check is tagged “Required” and blocks the merge.<p><b>Admin vs non-admin:</b> identical.</div><div class="shots"><div class="shot v-admin"><div class="cap">Admin view (repo owner)</div><img loading="lazy" src="shots/admin/27-merge.png" data-full="shots/admin/27-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/admin/27-reviewers.png"></div><div class="shot v-nonadmin"><div class="cap">Non-admin view (write access)</div><img loading="lazy" src="shots/nonadmin/27-merge.png" data-full="shots/nonadmin/27-full.png"><div class="cap small">Reviewers sidebar</div><img loading="lazy" class="side" src="shots/nonadmin/27-reviewers.png"></div></div><details class="v-admin"><summary>Text shown by GitHub — admin</summary><pre>Merge info
+Checks awaiting conflict resolution
+1 failing, 1 successful checks
+1 failing check
+failing checks
+checks / required-check (pull_request)Failing after 4s
+Required
+1 successful check
+successful checks
+checks / optional-check (pull_request)Successful in 8s
+This branch has conflicts that must be resolved
+Use the web editor or the command line to resolve conflicts before continuing.
+conflict-3.txt
+Resolve conflicts
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details><details class="v-nonadmin"><summary>Text shown by GitHub — non-admin</summary><pre>Merge info
+Checks awaiting conflict resolution
+1 failing, 1 successful checks
+1 failing check
+failing checks
+checks / required-check (pull_request)Failing after 4s
+Required
+1 successful check
+successful checks
+checks / optional-check (pull_request)Successful in 8s
+This branch has conflicts that must be resolved
+Use the web editor or the command line to resolve conflicts before continuing.
+conflict-3.txt
+Resolve conflicts
+Merge pull request
+You can also merge this with the command line. View command line instructions.
+Still in progress?
+Convert to draft</pre></details></section>
+</main><div id="lb"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function apply(){const c=$('#f-checks').value,r=$('#f-review').value,s=$('#f-state').value;let n=0;
+ $$('.card').forEach(e=>{const ok=(c=='all'||e.dataset.checks==c)&&(r=='all'||e.dataset.review==r)&&(s=='all'||e.dataset.state==s);e.classList.toggle('hide',!ok);if(ok)n++;});
+ $$('nav a[href^="#pr"]').forEach(a=>{a.style.display=$(a.getAttribute('href')).classList.contains('hide')?'none':''});$('#cnt').textContent=n+' shown'}
+['f-checks','f-review','f-state'].forEach(i=>$('#'+i).onchange=apply);
+$$('.seg button').forEach(b=>b.onclick=()=>{$$('.seg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.body.className=b.dataset.v=='both'?'':'only-'+b.dataset.v});
+$$('.shot img:not(.side)').forEach(i=>i.onclick=()=>{const l=$('#lb');l.innerHTML='<img src="'+(i.dataset.full||i.src)+'">';l.style.display='block'});
+$('#lb').onclick=()=>$('#lb').style.display='none';apply();
+</script></body></html>
