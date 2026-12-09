@@ -1,0 +1,23 @@
+name: checks
+on:
+  pull_request:
+jobs:
+  required-check:
+    name: required-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          v=$(cat checks/required 2>/dev/null || echo pass)
+          echo "required=$v"
+          if [ "$v" = "slow" ]; then sleep 5400; fi
+          if [ "$v" = "fail" ]; then echo "Simulated failure"; exit 1; fi
+  optional-check:
+    name: optional-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          v=$(cat checks/optional 2>/dev/null || echo pass)
+          echo "optional=$v"
+          if [ "$v" = "fail" ]; then echo "Simulated failure"; exit 1; fi
